@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>us, but better</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --cream: #F5F0E8;
+  --ink: #1A1714;
+  --ink-soft: #4A433B;
+  --ink-muted: #8C7F72;
+  --sage: #7A9E87;
+  --sage-light: #C8DDD0;
+  --sage-pale: #EBF3EE;
+  --amber: #C4873A;
+  --amber-pale: #F5E8D4;
+  --rose: #B8706A;
+  --rose-pale: #F5E0DE;
+  --border: rgba(26,23,20,0.12);
+  --border-soft: rgba(26,23,20,0.07);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* --- LOADING / IDENTITY SCREEN --- */
+#identity-screen {
+  position: fixed; inset: 0;
+  background: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+  flex-direction: column;
+  gap: 2rem;
+  transition: opacity 0.4s;
+}
+.identity-title {
+  font-family: 'Lora', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.3;
+}
+.identity-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.identity-cards {
+  display: flex; gap: 16px;
+}
+.identity-btn {
+  width: 140px; height: 160px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  cursor: pointer;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px;
+  transition: all 0.2s;
+  font-family: 'DM Mono', monospace;
+}
+.identity-btn:hover { border-color: var(--sage); transform: translateY(-2px); }
+.identity-btn .ib-flag { font-size: 32px; }
+.identity-btn .ib-name { font-size: 13px; color: var(--ink); font-weight: 400; }
+.identity-btn .ib-loc { font-size: 11px; color: var(--ink-muted); }
+
+/* --- MAIN APP --- */
+#app { display: none; max-width: 480px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+#app.visible { display: block; animation: fadeUp 0.5s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- HEADER --- */
+.app-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 1.75rem;
+}
+.app-brand {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink);
+}
+.app-clocks { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.clock-line { font-size: 11px; color: var(--ink-muted); letter-spacing: 0.02em; }
+.clock-line span { color: var(--ink-soft); }
+
+/* --- STREAK CARD --- */
+.streak-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.streak-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.streak-label { font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.streak-number {
+  font-family: 'Lora', serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+.streak-caption { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+.streak-dots { display: flex; gap: 6px; }
+.sdot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  color: var(--ink-muted);
+  position: relative;
+  transition: all 0.3s;
+}
+.sdot.filled { background: var(--sage); border-color: var(--sage); color: white; }
+.sdot.today { border-color: var(--sage); border-style: dashed; color: var(--sage); }
+.sdot-day { position: absolute; bottom: -16px; font-size: 9px; color: var(--ink-muted); }
+
+/* --- REWARD BANNER --- */
+.reward-banner {
+  background: var(--amber-pale);
+  border: 1px solid rgba(196,135,58,0.25);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+.reward-banner.show { display: block; animation: fadeUp 0.4s ease; }
+.reward-title { font-family: 'Lora', serif; font-size: 16px; color: var(--amber); margin-bottom: 3px; }
+.reward-sub { font-size: 12px; color: var(--ink-soft); }
+
+/* --- PROFILES SIDE BY SIDE --- */
+.profiles-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+.profile-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: border-color 0.2s;
+}
+.profile-card.is-me { border-color: var(--sage); }
+.profile-head { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; }
+.profile-flag { font-size: 18px; }
+.profile-meta { flex: 1; min-width: 0; }
+.profile-name { font-size: 12px; font-weight: 400; color: var(--ink); }
+.profile-city { font-size: 10px; color: var(--ink-muted); }
+.profile-badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-done { background: var(--sage-pale); color: var(--sage); }
+.badge-pending { background: var(--cream); color: var(--ink-muted); border: 1px solid var(--border); }
+
+.habits-stack { display: flex; flex-direction: column; gap: 7px; }
+.habit-row {
+  display: flex; align-items: flex-start; gap: 7px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.habit-row.readonly { cursor: default; }
+.hcheck {
+  width: 16px; height: 16px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  position: relative;
+}
+.hcheck.checked { background: var(--sage); border-color: var(--sage); }
+.hcheck.checked::after {
+  content: '';
+  width: 4px; height: 7px;
+  border: 1.5px solid white;
+  border-top: none; border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+  display: block;
+}
+.hcheck.required { border-color: var(--amber); }
+.hcheck.required.checked { background: var(--amber); border-color: var(--amber); }
+.habit-text { font-size: 11px; color: var(--ink-soft); line-height: 1.4; flex: 1; }
+.habit-text.checked-text { color: var(--ink-muted); text-decoration: line-through; }
+.htag {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.htag-req { background: var(--amber-pale); color: var(--amber); }
+.htag-shared { background: var(--sage-pale); color: var(--sage); }
+.htag-weekly { background: var(--cream); color: var(--ink-muted); border: 1px solid var(--border); }
+
+/* weekly progress mini */
+.weekly-note { font-size: 10px; color: var(--ink-muted); margin-top: 3px; padding-left: 23px; }
+
+/* --- ACTIONS --- */
+.action-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.btn-main {
+  flex: 1; padding: 12px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  letter-spacing: 0.02em;
+}
+.btn-main:hover { opacity: 0.85; }
+.btn-main:disabled { opacity: 0.3; cursor: default; }
+.btn-ghost {
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 0.2s;
+  white-space: nowrap;
+}
+.btn-ghost:hover { border-color: var(--ink-soft); }
+
+/* --- HISTORY --- */
+.section-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 0.6rem;
+}
+.history-row { display: flex; gap: 5px; }
+.hday { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.hday-label { font-size: 9px; color: var(--ink-muted); }
+.hday-block {
+  width: 100%; aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+}
+.hday-block.h-both { background: var(--sage-pale); color: var(--sage); }
+.hday-block.h-one { background: var(--amber-pale); color: var(--amber); }
+.hday-block.h-none { background: white; color: var(--ink-muted); border: 1px solid var(--border); }
+.hday-block.h-today { background: white; border: 1px dashed var(--sage); color: var(--sage); }
+
+/* --- SWITCH USER --- */
+.switch-row { text-align: center; margin-top: 2rem; }
+.switch-link { font-size: 11px; color: var(--ink-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.switch-link:hover { color: var(--ink); }
+
+/* --- TOAST --- */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 10px 20px;
+  border-radius: 100px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+  z-index: 200;
+}
+.toast.show { opacity: 1; }
+
+/* decorative line */
+.deco-line {
+  width: 40px; height: 1px;
+  background: var(--border);
+  margin: 1.25rem auto;
+}
+</style>
+</head>
+<body>
+
+<!-- IDENTITY SCREEN -->
+<div id="identity-screen">
+  <div>
+    <div class="identity-title">us, but better</div>
+    <div class="identity-sub" style="margin-top:6px;">who are you today?</div>
+  </div>
+  <div class="identity-cards">
+    <button class="identity-btn" onclick="chooseUser('me')">
+      <span class="ib-flag">🇻🇳</span>
+      <span class="ib-name">bạn</span>
+      <span class="ib-loc">Hanoi</span>
+    </button>
+    <button class="identity-btn" onclick="chooseUser('partner')">
+      <span class="ib-flag">🇫🇷</span>
+      <span class="ib-name">ny</span>
+      <span class="ib-loc">Créteil</span>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="app-header">
+    <div class="app-brand">us, but better</div>
+    <div class="app-clocks">
+      <div class="clock-line">🇻🇳 <span id="clock-vn">--:--</span></div>
+      <div class="clock-line">🇫🇷 <span id="clock-fr">--:--</span></div>
+    </div>
+  </div>
+
+  <div class="streak-card">
+    <div class="streak-top">
+      <div>
+        <div class="streak-label">sleep streak</div>
+        <div class="streak-number" id="streak-num">0</div>
+        <div class="streak-caption" id="streak-caption">both sleep on time to build streak</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="streak-label" style="margin-bottom:8px;">toward reward</div>
+        <div class="streak-dots" id="streak-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reward-banner" id="reward-banner">
+    <div class="reward-title">5 days — you both did it ✦</div>
+    <div class="reward-sub">time to figure out your reward together.</div>
+  </div>
+
+  <div class="profiles-row">
+    <!-- MY CARD -->
+    <div class="profile-card" id="card-me">
+      <div class="profile-head">
+        <span class="profile-flag" id="flag-me">🇻🇳</span>
+        <div class="profile-meta">
+          <div class="profile-name" id="name-me">bạn</div>
+          <div class="profile-city" id="city-me">Hanoi</div>
+        </div>
+        <span class="profile-badge badge-pending" id="badge-me">pending</span>
+      </div>
+      <div class="habits-stack" id="habits-me"></div>
+      <div class="weekly-note" id="weekly-me"></div>
+    </div>
+
+    <!-- PARTNER CARD -->
+    <div class="profile-card" id="card-partner">
+      <div class="profile-head">
+        <span class="profile-flag" id="flag-partner">🇫🇷</span>
+        <div class="profile-meta">
+          <div class="profile-name" id="name-partner">ny</div>
+          <div class="profile-city" id="city-partner">Créteil</div>
+        </div>
+        <span class="profile-badge badge-pending" id="badge-partner">pending</span>
+      </div>
+      <div class="habits-stack" id="habits-partner"></div>
+      <div class="weekly-note" id="weekly-partner"></div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-main" id="btn-checkin" onclick="doCheckIn()">check in for today</button>
+    <button class="btn-ghost" onclick="sendNudge()" id="btn-nudge">poke 👋</button>
+  </div>
+
+  <div>
+    <div class="section-label">last 7 days</div>
+    <div class="history-row" id="history-row"></div>
+  </div>
+
+  <div class="deco-line"></div>
+  <div class="switch-row">
+    <span class="switch-link" onclick="switchUser()">switch profile</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const { createClient } = supabase;
+
+const SUPABASE_URL = 'https://gvoykdrrwjvqotvgjcjp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_rTr-sJl4VcgNGjlDAnLPmg_UdNCWn_f';
+let db = null;
+let useLocalOnly = true;
+
+// Try to init supabase (will fail gracefully if not configured)
+try {
+  db = createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch(e) { db = null; }
+
+// ---- DATA MODEL ----
+const USERS = {
+  me: {
+    name: 'bạn', flag: '🇻🇳', city: 'Hanoi', tz: 'Asia/Ho_Chi_Minh',
+    sleepDeadline: '22:30',
+    habits: [
+      { id: 'sleep_me', label: 'Sleep before 10:30 pm', type: 'required', freq: 'daily' },
+      { id: 'water_me', label: 'Drink enough water', type: 'shared', freq: 'daily' },
+      { id: 'no_phone', label: 'No phone 30 min before sleep', type: 'shared', freq: 'daily' },
+      { id: 'gym_me', label: 'Gym session', type: 'weekly', freq: 'weekly', target: 3, unit: '/wk' },
+      { id: 'sport_me', label: 'Any sport', type: 'weekly', freq: 'weekly', target: 1, unit: '/wk' },
+    ]
+  },
+  partner: {
+    name: 'ny', flag: '🇫🇷', city: 'Créteil', tz: 'Europe/Paris',
+    sleepDeadline: '00:00',
+    habits: [
+      { id: 'sleep_partner', label: 'Sleep before midnight', type: 'required', freq: 'daily' },
+      { id: 'water_partner', label: 'Drink enough water', type: 'shared', freq: 'daily' },
+      { id: 'no_phone', label: 'No phone 30 min before sleep', type: 'shared', freq: 'daily' },
+      { id: 'dinner_partner', label: 'Dinner before 8 pm', type: 'personal', freq: 'daily' },
+      { id: 'exercise_partner', label: 'Exercise', type: 'weekly', freq: 'weekly', target: 1, unit: '/wk' },
+    ]
+  }
+};
+
+// ---- LOCAL STATE (persisted in localStorage) ----
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getState() {
+  try {
+    const raw = localStorage.getItem('ubb_state');
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+
+function saveState(s) {
+  localStorage.setItem('ubb_state', JSON.stringify(s));
+}
+
+function getTodayData() {
+  const s = getState();
+  const k = todayKey();
+  if (!s[k]) s[k] = { me: {}, partner: {}, streakCount: 0, streakHistory: [] };
+  return { state: s, today: s[k], key: k };
+}
+
+// ---- CURRENT USER ----
+let currentUser = null;
+
+function chooseUser(who) {
+  currentUser = who;
+  localStorage.setItem('ubb_user', who);
+  document.getElementById('identity-screen').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('identity-screen').style.display = 'none';
+    const app = document.getElementById('app');
+    app.classList.add('visible');
+    initApp();
+  }, 400);
+}
+
+function switchUser() {
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('app').style.display = 'none';
+  const scr = document.getElementById('identity-screen');
+  scr.style.display = 'flex';
+  scr.style.opacity = '1';
+}
+
+// ---- APP INIT ----
+function initApp() {
+  updateClocks();
+  setInterval(updateClocks, 10000);
+  renderApp();
+}
+
+function renderApp() {
+  const { today } = getTodayData();
+  const me = USERS[currentUser];
+  const partnerKey = currentUser === 'me' ? 'partner' : 'me';
+  const partner = USERS[partnerKey];
+
+  // Header identity
+  document.getElementById('flag-me').textContent = me.flag;
+  document.getElementById('name-me').textContent = me.name;
+  document.getElementById('city-me').textContent = me.city;
+  document.getElementById('flag-partner').textContent = partner.flag;
+  document.getElementById('name-partner').textContent = partner.name;
+  document.getElementById('city-partner').textContent = partner.city;
+  document.getElementById('card-me').classList.add('is-me');
+
+  // My habits
+  const myChecks = today[currentUser] || {};
+  const partnerChecks = today[partnerKey] || {};
+
+  renderHabits('habits-me', me.habits, myChecks, true);
+  renderHabits('habits-partner', partner.habits, partnerChecks, false);
+
+  // Weekly notes
+  const myWeekly = getWeeklyProgress(currentUser);
+  const partnerWeekly = getWeeklyProgress(partnerKey);
+  document.getElementById('weekly-me').textContent = myWeekly;
+  document.getElementById('weekly-partner').textContent = partnerWeekly;
+
+  // Status badges
+  const myDone = isDayDone(me.habits, myChecks);
+  const partnerDone = isDayDone(partner.habits, partnerChecks);
+  setBadge('badge-me', myDone);
+  setBadge('badge-partner', partnerDone);
+
+  // Streak
+  const streak = computeStreak();
+  renderStreak(streak, myDone && partnerDone);
+
+  // History
+  renderHistory();
+
+  // Checkin button
+  const btn = document.getElementById('btn-checkin');
+  if (myDone) {
+    btn.disabled = true;
+    btn.textContent = 'checked in ✓';
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'check in for today';
+  }
+
+  // Reward
+  if (streak >= 5) {
+    document.getElementById('reward-banner').classList.add('show');
+  }
+}
+
+function isDayDone(habits, checks) {
+  const required = habits.filter(h => h.type === 'required');
+  return required.length > 0 && required.every(h => checks[h.id]);
+}
+
+function renderHabits(containerId, habits, checks, interactive) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = habits.map(h => {
+    const done = !!checks[h.id];
+    const isWeekly = h.freq === 'weekly';
+    const tagHTML = h.type === 'required'
+      ? '<span class="htag htag-req">★ required</span>'
+      : h.type === 'shared'
+      ? '<span class="htag htag-shared">shared</span>'
+      : isWeekly
+      ? `<span class="htag htag-weekly">${h.target}${h.unit}</span>`
+      : '';
+
+    const onclick = interactive && !isWeekly ? `onclick="toggleHabit('${h.id}')"` : '';
+    const rowClass = interactive && !isWeekly ? 'habit-row' : 'habit-row readonly';
+
+    return `<div class="${rowClass}" ${onclick}>
+      <div class="hcheck ${done ? 'checked' : ''} ${h.type === 'required' ? 'required' : ''}"></div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:flex-start; gap:4px;">
+          <span class="habit-text ${done ? 'checked-text' : ''}">${h.label}</span>
+          ${tagHTML}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getWeeklyProgress(userKey) {
+  const user = USERS[userKey];
+  const weekly = user.habits.filter(h => h.freq === 'weekly');
+  if (!weekly.length) return '';
+
+  const state = getState();
+  const now = new Date();
+  const dayOfWeek = now.getDay();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+
+  const notes = weekly.map(h => {
+    let count = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(startOfWeek);
+      d.setDate(startOfWeek.getDate() + i);
+      const k = d.toISOString().split('T')[0];
+      if (state[k] && state[k][userKey] && state[k][userKey][h.id]) count++;
+    }
+    return `${h.label.split(' ')[0].toLowerCase()}: ${count}/${h.target}`;
+  });
+  return notes.join(' · ');
+}
+
+function setBadge(id, done) {
+  const el = document.getElementById(id);
+  el.textContent = done ? 'done ✓' : 'pending';
+  el.className = 'profile-badge ' + (done ? 'badge-done' : 'badge-pending');
+}
+
+function computeStreak() {
+  const state = getState();
+  let streak = 0;
+  const now = new Date();
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const k = d.toISOString().split('T')[0];
+    const day = state[k];
+    if (!day) break;
+    const meDone = isDayDone(USERS.me.habits, day.me || {});
+    const partnerDone = isDayDone(USERS.partner.habits, day.partner || {});
+    if (meDone && partnerDone) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function renderStreak(count, todayBoth) {
+  document.getElementById('streak-num').textContent = count;
+  const left = 5 - (count % 5 || (count > 0 && count % 5 === 0 ? 5 : 0));
+  if (count === 0) {
+    document.getElementById('streak-caption').textContent = 'both sleep on time to start streak';
+  } else if (count >= 5 && count % 5 === 0) {
+    document.getElementById('streak-caption').textContent = 'reward unlocked — treat yourselves!';
+  } else {
+    const r = count % 5;
+    document.getElementById('streak-caption').textContent = `${5 - r} more day${5-r!==1?'s':''} to next reward`;
+  }
+
+  const dots = document.getElementById('streak-dots');
+  const segCount = Math.min(count % 5 || (count > 0 && count % 5 === 0 ? 5 : 0), 5);
+  const days = ['M','T','W','T','F'];
+  dots.innerHTML = Array.from({length: 5}, (_, i) => {
+    let cls = i < segCount ? 'filled' : (i === segCount && !todayBoth ? 'today' : '');
+    return `<div class="sdot ${cls}"><span class="sdot-day">${days[i]}</span></div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const state = getState();
+  const now = new Date();
+  const row = document.getElementById('history-row');
+  const dayLabels = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  row.innerHTML = Array.from({length: 7}, (_, i) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() - (6 - i));
+    const k = d.toISOString().split('T')[0];
+    const isToday = k === todayKey();
+    const day = state[k];
+    const meDone = day ? isDayDone(USERS.me.habits, day.me || {}) : false;
+    const partDone = day ? isDayDone(USERS.partner.habits, day.partner || {}) : false;
+
+    let cls = isToday ? 'h-today' : (!day ? 'h-none' : (meDone && partDone ? 'h-both' : (meDone || partDone ? 'h-one' : 'h-none')));
+    let label = isToday ? '·' : (!day ? '' : (meDone && partDone ? '2' : (meDone || partDone ? '1' : '0')));
+
+    return `<div class="hday">
+      <div class="hday-label">${dayLabels[d.getDay()]}</div>
+      <div class="hday-block ${cls}">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+// ---- INTERACTIONS ----
+function toggleHabit(habitId) {
+  const { state, today, key } = getTodayData();
+  if (!today[currentUser]) today[currentUser] = {};
+  today[currentUser][habitId] = !today[currentUser][habitId];
+  state[key] = today;
+  saveState(state);
+  renderApp();
+}
+
+function doCheckIn() {
+  const { state, today, key } = getTodayData();
+  if (!today[currentUser]) today[currentUser] = {};
+  const me = USERS[currentUser];
+  me.habits.filter(h => h.type === 'required' || h.type === 'shared').forEach(h => {
+    today[currentUser][h.id] = true;
+  });
+  state[key] = today;
+  saveState(state);
+  showToast('checked in for today ✓');
+  renderApp();
+}
+
+function sendNudge() {
+  const partnerKey = currentUser === 'me' ? 'partner' : 'me';
+  const partnerName = USERS[partnerKey].name;
+  showToast(`nudge sent to ${partnerName} 👋`);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateClocks() {
+  const vnTime = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
+  const frTime = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+  document.getElementById('clock-vn').textContent = vnTime;
+  document.getElementById('clock-fr').textContent = frTime;
+}
+
+// ---- INIT ----
+window.onload = () => {
+  const saved = localStorage.getItem('ubb_user');
+  if (saved) {
+    currentUser = saved;
+    document.getElementById('identity-screen').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    initApp();
+  }
+};
+</script>
+</body>
+</html>
