@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --cream: #F5F0E8;
@@ -26,586 +25,502 @@
   --radius: 14px;
   --radius-sm: 8px;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--cream); color: var(--ink); font-family: 'DM Mono', monospace; font-size: 13px; min-height: 100vh; line-height: 1.6; }
 
-body {
-  background: var(--cream);
-  color: var(--ink);
-  font-family: 'DM Mono', monospace;
-  font-size: 13px;
-  min-height: 100vh;
-  line-height: 1.6;
-}
-
-/* --- LOADING / IDENTITY SCREEN --- */
-#identity-screen {
-  position: fixed; inset: 0;
-  background: var(--cream);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 100;
-  flex-direction: column;
-  gap: 2rem;
-  transition: opacity 0.4s;
-}
-.identity-title {
-  font-family: 'Lora', serif;
-  font-size: 28px;
-  font-weight: 400;
-  color: var(--ink);
-  text-align: center;
-  line-height: 1.3;
-}
-.identity-sub {
-  font-size: 12px;
-  color: var(--ink-muted);
-  text-align: center;
-  letter-spacing: 0.04em;
-}
-.identity-cards {
-  display: flex; gap: 16px;
-}
-.identity-btn {
-  width: 140px; height: 160px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: white;
-  cursor: pointer;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: 12px;
-  transition: all 0.2s;
-  font-family: 'DM Mono', monospace;
-}
+/* IDENTITY */
+#identity-screen { position: fixed; inset: 0; background: var(--cream); display: flex; align-items: center; justify-content: center; z-index: 100; flex-direction: column; gap: 2rem; transition: opacity 0.4s; }
+.identity-title { font-family: 'Lora', serif; font-size: 28px; font-weight: 400; color: var(--ink); text-align: center; }
+.identity-sub { font-size: 12px; color: var(--ink-muted); text-align: center; letter-spacing: 0.04em; }
+.identity-cards { display: flex; gap: 16px; }
+.identity-btn { width: 140px; height: 160px; border: 1px solid var(--border); border-radius: var(--radius); background: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: all 0.2s; font-family: 'DM Mono', monospace; }
 .identity-btn:hover { border-color: var(--sage); transform: translateY(-2px); }
 .identity-btn .ib-flag { font-size: 32px; }
-.identity-btn .ib-name { font-size: 13px; color: var(--ink); font-weight: 400; }
+.identity-btn .ib-name { font-size: 14px; color: var(--ink); font-weight: 400; }
 .identity-btn .ib-loc { font-size: 11px; color: var(--ink-muted); }
 
-/* --- MAIN APP --- */
-#app { display: none; max-width: 480px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-#app.visible { display: block; animation: fadeUp 0.5s ease; }
+/* SHELL */
+#shell { display: none; max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
+#shell.visible { display: block; animation: fadeUp 0.5s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* TABS */
+.tab-bar { position: sticky; top: 0; z-index: 50; background: var(--cream); border-bottom: 1px solid var(--border); display: flex; padding: 0 1rem; gap: 0; }
+.tab-btn { flex: 1; padding: 14px 0 12px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-muted); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; letter-spacing: 0.04em; transition: all 0.2s; text-transform: uppercase; }
+.tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
 
-/* --- HEADER --- */
-.app-header {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  margin-bottom: 1.75rem;
-}
-.app-brand {
-  font-family: 'Lora', serif;
-  font-size: 20px;
-  font-weight: 400;
-  font-style: italic;
-  color: var(--ink);
-}
+/* PAGES */
+.page { display: none; padding: 1.25rem 1rem; }
+.page.active { display: block; }
+
+/* HEADER */
+.app-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+.app-brand { font-family: 'Lora', serif; font-size: 20px; font-weight: 400; font-style: italic; color: var(--ink); }
 .app-clocks { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .clock-line { font-size: 11px; color: var(--ink-muted); letter-spacing: 0.02em; }
 .clock-line span { color: var(--ink-soft); }
 
-/* --- STREAK CARD --- */
-.streak-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1rem;
-}
-.streak-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
-.streak-label { font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.streak-number {
-  font-family: 'Lora', serif;
-  font-size: 48px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--ink);
-}
-.streak-caption { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
-.streak-dots { display: flex; gap: 6px; }
-.sdot {
-  width: 36px; height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px;
-  color: var(--ink-muted);
-  position: relative;
-  transition: all 0.3s;
-}
+/* STREAKS ROW */
+.streaks-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+.streak-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.streak-card.is-me { border-color: var(--sage); }
+.streak-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem; }
+.streak-label { font-size: 10px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.streak-who { font-size: 12px; font-weight: 400; color: var(--ink); }
+.streak-number { font-family: 'Lora', serif; font-size: 40px; font-weight: 400; line-height: 1; color: var(--ink); }
+.streak-caption { font-size: 10px; color: var(--ink-muted); margin-top: 4px; }
+.streak-dots { display: flex; gap: 4px; margin-top: 8px; }
+.sdot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--ink-muted); transition: all 0.3s; }
 .sdot.filled { background: var(--sage); border-color: var(--sage); color: white; }
 .sdot.today { border-color: var(--sage); border-style: dashed; color: var(--sage); }
-.sdot-day { position: absolute; bottom: -16px; font-size: 9px; color: var(--ink-muted); }
 
-/* --- REWARD BANNER --- */
-.reward-banner {
-  background: var(--amber-pale);
-  border: 1px solid rgba(196,135,58,0.25);
-  border-radius: var(--radius);
-  padding: 1rem 1.25rem;
-  margin-bottom: 1rem;
-  display: none;
-}
+/* REWARD */
+.reward-banner { background: var(--amber-pale); border: 1px solid rgba(196,135,58,0.25); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; display: none; }
 .reward-banner.show { display: block; animation: fadeUp 0.4s ease; }
-.reward-title { font-family: 'Lora', serif; font-size: 16px; color: var(--amber); margin-bottom: 3px; }
-.reward-sub { font-size: 12px; color: var(--ink-soft); }
+.reward-title { font-family: 'Lora', serif; font-size: 15px; color: var(--amber); margin-bottom: 3px; }
+.reward-sub { font-size: 11px; color: var(--ink-soft); }
 
-/* --- PROFILES SIDE BY SIDE --- */
+/* PROFILES */
 .profiles-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
-.profile-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem;
-  transition: border-color 0.2s;
-}
+.profile-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; transition: border-color 0.2s; }
 .profile-card.is-me { border-color: var(--sage); }
 .profile-head { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; }
 .profile-flag { font-size: 18px; }
 .profile-meta { flex: 1; min-width: 0; }
-.profile-name { font-size: 12px; font-weight: 400; color: var(--ink); }
+.profile-name { font-size: 12px; color: var(--ink); }
 .profile-city { font-size: 10px; color: var(--ink-muted); }
-.profile-badge {
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
+.profile-badge { font-size: 9px; padding: 2px 6px; border-radius: 20px; white-space: nowrap; }
 .badge-done { background: var(--sage-pale); color: var(--sage); }
 .badge-pending { background: var(--cream); color: var(--ink-muted); border: 1px solid var(--border); }
 
 .habits-stack { display: flex; flex-direction: column; gap: 7px; }
-.habit-row {
-  display: flex; align-items: flex-start; gap: 7px;
-  cursor: pointer;
-  padding: 2px 0;
-}
+.habit-row { display: flex; align-items: flex-start; gap: 7px; cursor: pointer; padding: 2px 0; }
 .habit-row.readonly { cursor: default; }
-.hcheck {
-  width: 16px; height: 16px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 1px;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s;
-  position: relative;
-}
+.hcheck { width: 16px; height: 16px; border: 1px solid var(--border); border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; position: relative; }
 .hcheck.checked { background: var(--sage); border-color: var(--sage); }
-.hcheck.checked::after {
-  content: '';
-  width: 4px; height: 7px;
-  border: 1.5px solid white;
-  border-top: none; border-left: none;
-  transform: rotate(45deg) translateY(-1px);
-  display: block;
-}
+.hcheck.checked::after { content: ''; width: 4px; height: 7px; border: 1.5px solid white; border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); display: block; }
 .hcheck.required { border-color: var(--amber); }
 .hcheck.required.checked { background: var(--amber); border-color: var(--amber); }
 .habit-text { font-size: 11px; color: var(--ink-soft); line-height: 1.4; flex: 1; }
 .habit-text.checked-text { color: var(--ink-muted); text-decoration: line-through; }
-.htag {
-  font-size: 9px;
-  padding: 1px 5px;
-  border-radius: 3px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
+.htag { font-size: 9px; padding: 1px 5px; border-radius: 3px; flex-shrink: 0; margin-top: 2px; }
 .htag-req { background: var(--amber-pale); color: var(--amber); }
 .htag-shared { background: var(--sage-pale); color: var(--sage); }
 .htag-weekly { background: var(--cream); color: var(--ink-muted); border: 1px solid var(--border); }
+.weekly-note { font-size: 10px; color: var(--ink-muted); margin-top: 4px; }
 
-/* weekly progress mini */
-.weekly-note { font-size: 10px; color: var(--ink-muted); margin-top: 3px; padding-left: 23px; }
-
-/* --- ACTIONS --- */
+/* ACTIONS */
 .action-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
-.btn-main {
-  flex: 1; padding: 12px;
-  background: var(--ink);
-  color: var(--cream);
-  border: none;
-  border-radius: var(--radius-sm);
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
-  cursor: pointer;
-  transition: opacity 0.2s;
-  letter-spacing: 0.02em;
-}
+.btn-main { flex: 1; padding: 12px; background: var(--ink); color: var(--cream); border: none; border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 12px; cursor: pointer; transition: opacity 0.2s; letter-spacing: 0.02em; }
 .btn-main:hover { opacity: 0.85; }
 .btn-main:disabled { opacity: 0.3; cursor: default; }
-.btn-ghost {
-  padding: 12px 14px;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: border-color 0.2s;
-  white-space: nowrap;
-}
+.btn-ghost { padding: 12px 14px; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink-soft); cursor: pointer; transition: border-color 0.2s; white-space: nowrap; }
 .btn-ghost:hover { border-color: var(--ink-soft); }
 
-/* --- HISTORY --- */
-.section-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-  margin-bottom: 0.6rem;
-}
+/* HISTORY */
+.section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 0.6rem; }
 .history-row { display: flex; gap: 5px; }
 .hday { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
 .hday-label { font-size: 9px; color: var(--ink-muted); }
-.hday-block {
-  width: 100%; aspect-ratio: 1;
-  border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 9px;
-}
+.hday-block { width: 100%; aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 9px; }
 .hday-block.h-both { background: var(--sage-pale); color: var(--sage); }
 .hday-block.h-one { background: var(--amber-pale); color: var(--amber); }
 .hday-block.h-none { background: white; color: var(--ink-muted); border: 1px solid var(--border); }
 .hday-block.h-today { background: white; border: 1px dashed var(--sage); color: var(--sage); }
 
-/* --- SWITCH USER --- */
-.switch-row { text-align: center; margin-top: 2rem; }
+/* SWITCH */
+.switch-row { text-align: center; margin-top: 1.5rem; }
 .switch-link { font-size: 11px; color: var(--ink-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .switch-link:hover { color: var(--ink); }
+.deco-line { width: 40px; height: 1px; background: var(--border); margin: 1.25rem auto; }
 
-/* --- TOAST --- */
-.toast {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-  background: var(--ink);
-  color: var(--cream);
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
-  padding: 10px 20px;
-  border-radius: 100px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s;
-  white-space: nowrap;
-  z-index: 200;
-}
+/* ── CALENDAR PAGE ── */
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.cal-nav { background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; color: var(--ink-soft); display: flex; align-items: center; justify-content: center; }
+.cal-nav:hover { border-color: var(--ink-soft); }
+.cal-title { font-family: 'Lora', serif; font-size: 16px; font-weight: 400; color: var(--ink); }
+.cal-view-toggle { display: flex; gap: 6px; margin-bottom: 1rem; }
+.cvt-btn { flex: 1; padding: 7px; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-muted); cursor: pointer; transition: all 0.2s; }
+.cvt-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.cal-legend { display: flex; gap: 12px; margin-bottom: 1rem; flex-wrap: wrap; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--ink-muted); }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* Month grid */
+.cal-grid-wrap { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; }
+.cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+.cal-wd { text-align: center; padding: 8px 0; font-size: 10px; color: var(--ink-muted); }
+.cal-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border-top: 1px solid var(--border-soft); cursor: default; }
+.cal-day .dn { font-size: 11px; color: var(--ink-soft); z-index: 1; }
+.cal-day.empty .dn { color: transparent; }
+.cal-day.today .dn { font-weight: 500; color: var(--ink); }
+.cal-day .pip-row { display: flex; gap: 2px; margin-top: 2px; }
+.pip { width: 5px; height: 5px; border-radius: 50%; }
+.pip-quan { background: var(--sage); }
+.pip-bong { background: var(--rose); }
+.pip-both { background: var(--amber); }
+
+/* Year grid */
+.year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.month-mini { background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; }
+.month-mini-title { font-size: 10px; color: var(--ink-muted); margin-bottom: 6px; text-align: center; }
+.month-mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+.mmday { width: 100%; aspect-ratio: 1; border-radius: 2px; }
+.mmday.s-quan { background: var(--sage); }
+.mmday.s-bong { background: var(--rose-pale); }
+.mmday.s-both { background: var(--amber); }
+.mmday.s-empty { background: transparent; }
+.mmday.s-none { background: var(--border-soft); }
+
+/* ── PHOTOS PAGE ── */
+.photo-upload-area { background: white; border: 2px dashed var(--border); border-radius: var(--radius); padding: 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s; margin-bottom: 1.25rem; }
+.photo-upload-area:hover { border-color: var(--sage); }
+.photo-upload-area input { display: none; }
+.upload-icon { font-size: 28px; margin-bottom: 8px; }
+.upload-label { font-size: 12px; color: var(--ink-muted); }
+.upload-sub { font-size: 10px; color: var(--ink-muted); margin-top: 4px; }
+.photo-caption-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.photo-caption-input { flex: 1; padding: 10px 12px; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 12px; color: var(--ink); outline: none; }
+.photo-caption-input:focus { border-color: var(--sage); }
+.photo-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.photo-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.photo-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.photo-meta { padding: 8px 10px; }
+.photo-who { font-size: 10px; color: var(--sage); margin-bottom: 2px; }
+.photo-caption { font-size: 11px; color: var(--ink-soft); margin-bottom: 3px; }
+.photo-time { font-size: 10px; color: var(--ink-muted); }
+.photo-empty { text-align: center; padding: 3rem 1rem; color: var(--ink-muted); font-size: 12px; }
+.photo-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 0.75rem; display: none; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--cream); font-family: 'DM Mono', monospace; font-size: 12px; padding: 10px 20px; border-radius: 100px; opacity: 0; pointer-events: none; transition: opacity 0.3s; white-space: nowrap; z-index: 200; }
 .toast.show { opacity: 1; }
-
-/* decorative line */
-.deco-line {
-  width: 40px; height: 1px;
-  background: var(--border);
-  margin: 1.25rem auto;
-}
 </style>
 </head>
 <body>
 
-<!-- IDENTITY SCREEN -->
 <div id="identity-screen">
   <div>
     <div class="identity-title">us, but better</div>
     <div class="identity-sub" style="margin-top:6px;">who are you today?</div>
   </div>
   <div class="identity-cards">
-    <button class="identity-btn" onclick="chooseUser('me')">
+    <button class="identity-btn" onclick="chooseUser('quan')">
       <span class="ib-flag">🇻🇳</span>
-      <span class="ib-name">bạn</span>
+      <span class="ib-name">Quân</span>
       <span class="ib-loc">Hanoi</span>
     </button>
-    <button class="identity-btn" onclick="chooseUser('partner')">
+    <button class="identity-btn" onclick="chooseUser('bong')">
       <span class="ib-flag">🇫🇷</span>
-      <span class="ib-name">ny</span>
+      <span class="ib-name">Bống</span>
       <span class="ib-loc">Créteil</span>
     </button>
   </div>
 </div>
 
-<!-- MAIN APP -->
-<div id="app">
-  <div class="app-header">
-    <div class="app-brand">us, but better</div>
-    <div class="app-clocks">
-      <div class="clock-line">🇻🇳 <span id="clock-vn">--:--</span></div>
-      <div class="clock-line">🇫🇷 <span id="clock-fr">--:--</span></div>
-    </div>
+<div id="shell">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('home')">Today</button>
+    <button class="tab-btn" onclick="showTab('calendar')">Calendar</button>
+    <button class="tab-btn" onclick="showTab('photos')">Photos</button>
   </div>
 
-  <div class="streak-card">
-    <div class="streak-top">
-      <div>
-        <div class="streak-label">sleep streak</div>
-        <div class="streak-number" id="streak-num">0</div>
-        <div class="streak-caption" id="streak-caption">both sleep on time to build streak</div>
-      </div>
-      <div style="text-align:right;">
-        <div class="streak-label" style="margin-bottom:8px;">toward reward</div>
-        <div class="streak-dots" id="streak-dots"></div>
+  <!-- HOME TAB -->
+  <div class="page active" id="tab-home">
+    <div class="app-header" style="margin-top:1rem;">
+      <div class="app-brand">us, but better</div>
+      <div class="app-clocks">
+        <div class="clock-line">🇻🇳 <span id="clock-vn">--:--</span></div>
+        <div class="clock-line">🇫🇷 <span id="clock-fr">--:--</span></div>
       </div>
     </div>
-  </div>
 
-  <div class="reward-banner" id="reward-banner">
-    <div class="reward-title">5 days — you both did it ✦</div>
-    <div class="reward-sub">time to figure out your reward together.</div>
-  </div>
-
-  <div class="profiles-row">
-    <!-- MY CARD -->
-    <div class="profile-card" id="card-me">
-      <div class="profile-head">
-        <span class="profile-flag" id="flag-me">🇻🇳</span>
-        <div class="profile-meta">
-          <div class="profile-name" id="name-me">bạn</div>
-          <div class="profile-city" id="city-me">Hanoi</div>
+    <div class="streaks-row">
+      <div class="streak-card" id="streak-card-quan">
+        <div class="streak-top">
+          <div>
+            <div class="streak-label">streak</div>
+            <div class="streak-who">Quân</div>
+          </div>
+          <div style="font-size:16px;">🇻🇳</div>
         </div>
-        <span class="profile-badge badge-pending" id="badge-me">pending</span>
+        <div class="streak-number" id="streak-num-quan">0</div>
+        <div class="streak-caption" id="streak-cap-quan">days</div>
+        <div class="streak-dots" id="streak-dots-quan"></div>
       </div>
-      <div class="habits-stack" id="habits-me"></div>
-      <div class="weekly-note" id="weekly-me"></div>
-    </div>
-
-    <!-- PARTNER CARD -->
-    <div class="profile-card" id="card-partner">
-      <div class="profile-head">
-        <span class="profile-flag" id="flag-partner">🇫🇷</span>
-        <div class="profile-meta">
-          <div class="profile-name" id="name-partner">ny</div>
-          <div class="profile-city" id="city-partner">Créteil</div>
+      <div class="streak-card" id="streak-card-bong">
+        <div class="streak-top">
+          <div>
+            <div class="streak-label">streak</div>
+            <div class="streak-who">Bống</div>
+          </div>
+          <div style="font-size:16px;">🇫🇷</div>
         </div>
-        <span class="profile-badge badge-pending" id="badge-partner">pending</span>
+        <div class="streak-number" id="streak-num-bong">0</div>
+        <div class="streak-caption" id="streak-cap-bong">days</div>
+        <div class="streak-dots" id="streak-dots-bong"></div>
       </div>
-      <div class="habits-stack" id="habits-partner"></div>
-      <div class="weekly-note" id="weekly-partner"></div>
+    </div>
+
+    <div class="reward-banner" id="reward-banner">
+      <div class="reward-title">5 days — you both did it ✦</div>
+      <div class="reward-sub">time to figure out your reward together.</div>
+    </div>
+
+    <div class="profiles-row">
+      <div class="profile-card" id="card-quan">
+        <div class="profile-head">
+          <span class="profile-flag">🇻🇳</span>
+          <div class="profile-meta">
+            <div class="profile-name">Quân</div>
+            <div class="profile-city">Hanoi</div>
+          </div>
+          <span class="profile-badge badge-pending" id="badge-quan">pending</span>
+        </div>
+        <div class="habits-stack" id="habits-quan"></div>
+        <div class="weekly-note" id="weekly-quan"></div>
+      </div>
+      <div class="profile-card" id="card-bong">
+        <div class="profile-head">
+          <span class="profile-flag">🇫🇷</span>
+          <div class="profile-meta">
+            <div class="profile-name">Bống</div>
+            <div class="profile-city">Créteil</div>
+          </div>
+          <span class="profile-badge badge-pending" id="badge-bong">pending</span>
+        </div>
+        <div class="habits-stack" id="habits-bong"></div>
+        <div class="weekly-note" id="weekly-bong"></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-main" id="btn-checkin" onclick="doCheckIn()">check in for today</button>
+      <button class="btn-ghost" onclick="sendNudge()">poke 👋</button>
+    </div>
+
+    <div>
+      <div class="section-label">last 7 days</div>
+      <div class="history-row" id="history-row"></div>
+    </div>
+
+    <div class="deco-line"></div>
+    <div class="switch-row">
+      <span class="switch-link" onclick="switchUser()">switch profile</span>
     </div>
   </div>
 
-  <div class="action-row">
-    <button class="btn-main" id="btn-checkin" onclick="doCheckIn()">check in for today</button>
-    <button class="btn-ghost" onclick="sendNudge()" id="btn-nudge">poke 👋</button>
+  <!-- CALENDAR TAB -->
+  <div class="page" id="tab-calendar">
+    <div class="cal-view-toggle" style="margin-top:1rem;">
+      <button class="cvt-btn active" id="cvt-month" onclick="setCalView('month')">month</button>
+      <button class="cvt-btn" id="cvt-year" onclick="setCalView('year')">year</button>
+    </div>
+
+    <div id="cal-month-view">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calNav(-1)">‹</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button class="cal-nav" onclick="calNav(1)">›</button>
+      </div>
+      <div class="cal-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--sage)"></div>Quân slept early</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--rose)"></div>Bống slept early</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>both</div>
+      </div>
+      <div class="cal-grid-wrap">
+        <div class="cal-weekdays">
+          <div class="cal-wd">Mo</div><div class="cal-wd">Tu</div><div class="cal-wd">We</div>
+          <div class="cal-wd">Th</div><div class="cal-wd">Fr</div><div class="cal-wd">Sa</div><div class="cal-wd">Su</div>
+        </div>
+        <div class="cal-days" id="cal-days"></div>
+      </div>
+    </div>
+
+    <div id="cal-year-view" style="display:none;">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="yearNav(-1)">‹</button>
+        <div class="cal-title" id="year-title"></div>
+        <button class="cal-nav" onclick="yearNav(1)">›</button>
+      </div>
+      <div class="cal-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--sage)"></div>Quân</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--rose)"></div>Bống</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>both</div>
+      </div>
+      <div class="year-grid" id="year-grid"></div>
+    </div>
   </div>
 
-  <div>
-    <div class="section-label">last 7 days</div>
-    <div class="history-row" id="history-row"></div>
-  </div>
-
-  <div class="deco-line"></div>
-  <div class="switch-row">
-    <span class="switch-link" onclick="switchUser()">switch profile</span>
+  <!-- PHOTOS TAB -->
+  <div class="page" id="tab-photos">
+    <div style="margin-top:1rem;">
+      <img id="photo-preview" class="photo-preview" src="" alt="preview">
+      <div class="photo-upload-area" onclick="document.getElementById('photo-file-input').click()">
+        <input type="file" id="photo-file-input" accept="image/*" onchange="handlePhotoSelect(event)">
+        <div class="upload-icon">📷</div>
+        <div class="upload-label">tap to add a photo</div>
+        <div class="upload-sub">a moment worth keeping</div>
+      </div>
+      <div class="photo-caption-row">
+        <input type="text" class="photo-caption-input" id="photo-caption" placeholder="add a caption...">
+        <button class="btn-main" style="flex:0; padding:10px 16px; white-space:nowrap;" onclick="savePhoto()">save</button>
+      </div>
+      <div class="section-label">our moments</div>
+      <div class="photo-gallery" id="photo-gallery"></div>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const { createClient } = supabase;
-
-const SUPABASE_URL = 'https://gvoykdrrwjvqotvgjcjp.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_rTr-sJl4VcgNGjlDAnLPmg_UdNCWn_f';
-let db = null;
-let useLocalOnly = true;
-
-// Try to init supabase (will fail gracefully if not configured)
-try {
-  db = createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch(e) { db = null; }
-
-// ---- DATA MODEL ----
 const USERS = {
-  me: {
-    name: 'bạn', flag: '🇻🇳', city: 'Hanoi', tz: 'Asia/Ho_Chi_Minh',
-    sleepDeadline: '22:30',
+  quan: {
+    name: 'Quân', flag: '🇻🇳', city: 'Hanoi', tz: 'Asia/Ho_Chi_Minh',
     habits: [
-      { id: 'sleep_me', label: 'Sleep before 10:30 pm', type: 'required', freq: 'daily' },
-      { id: 'water_me', label: 'Drink enough water', type: 'shared', freq: 'daily' },
-      { id: 'no_phone', label: 'No phone 30 min before sleep', type: 'shared', freq: 'daily' },
-      { id: 'gym_me', label: 'Gym session', type: 'weekly', freq: 'weekly', target: 3, unit: '/wk' },
-      { id: 'sport_me', label: 'Any sport', type: 'weekly', freq: 'weekly', target: 1, unit: '/wk' },
+      { id: 'sleep_quan', label: 'Sleep before 10:30 pm', type: 'required', freq: 'daily' },
+      { id: 'water_quan', label: 'Drink enough water', type: 'shared', freq: 'daily' },
+      { id: 'gym_quan', label: 'Gym session', type: 'weekly', freq: 'weekly', target: 3, unit: '/wk' },
+      { id: 'sport_quan', label: 'Any sport', type: 'weekly', freq: 'weekly', target: 1, unit: '/wk' },
     ]
   },
-  partner: {
-    name: 'ny', flag: '🇫🇷', city: 'Créteil', tz: 'Europe/Paris',
-    sleepDeadline: '00:00',
+  bong: {
+    name: 'Bống', flag: '🇫🇷', city: 'Créteil', tz: 'Europe/Paris',
     habits: [
-      { id: 'sleep_partner', label: 'Sleep before midnight', type: 'required', freq: 'daily' },
-      { id: 'water_partner', label: 'Drink enough water', type: 'shared', freq: 'daily' },
-      { id: 'no_phone', label: 'No phone 30 min before sleep', type: 'shared', freq: 'daily' },
-      { id: 'dinner_partner', label: 'Dinner before 8 pm', type: 'personal', freq: 'daily' },
-      { id: 'exercise_partner', label: 'Exercise', type: 'weekly', freq: 'weekly', target: 1, unit: '/wk' },
+      { id: 'sleep_bong', label: 'Sleep before midnight', type: 'required', freq: 'daily' },
+      { id: 'water_bong', label: 'Drink enough water', type: 'shared', freq: 'daily' },
+      { id: 'dinner_bong', label: 'Dinner before 8 pm', type: 'personal', freq: 'daily' },
+      { id: 'nophone_bong', label: 'No phone 30 min after waking', type: 'personal', freq: 'daily' },
+      { id: 'exercise_bong', label: 'Exercise', type: 'weekly', freq: 'weekly', target: 1, unit: '/wk' },
     ]
   }
 };
 
-// ---- LOCAL STATE (persisted in localStorage) ----
-function todayKey() {
-  return new Date().toISOString().split('T')[0];
-}
+let currentUser = null;
+let calView = 'month';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let yearViewYear = new Date().getFullYear();
+let pendingPhotoData = null;
 
-function getState() {
-  try {
-    const raw = localStorage.getItem('ubb_state');
-    return raw ? JSON.parse(raw) : {};
-  } catch { return {}; }
-}
-
-function saveState(s) {
-  localStorage.setItem('ubb_state', JSON.stringify(s));
-}
-
+// ── STORAGE ──
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+function getState() { try { return JSON.parse(localStorage.getItem('ubb_state') || '{}'); } catch { return {}; } }
+function saveState(s) { localStorage.setItem('ubb_state', JSON.stringify(s)); }
 function getTodayData() {
-  const s = getState();
-  const k = todayKey();
-  if (!s[k]) s[k] = { me: {}, partner: {}, streakCount: 0, streakHistory: [] };
+  const s = getState(); const k = todayKey();
+  if (!s[k]) s[k] = { quan: {}, bong: {} };
   return { state: s, today: s[k], key: k };
 }
+function getPhotos() { try { return JSON.parse(localStorage.getItem('ubb_photos') || '[]'); } catch { return []; } }
+function savePhotos(p) { localStorage.setItem('ubb_photos', JSON.stringify(p)); }
 
-// ---- CURRENT USER ----
-let currentUser = null;
-
+// ── IDENTITY ──
 function chooseUser(who) {
   currentUser = who;
   localStorage.setItem('ubb_user', who);
   document.getElementById('identity-screen').style.opacity = '0';
   setTimeout(() => {
     document.getElementById('identity-screen').style.display = 'none';
-    const app = document.getElementById('app');
-    app.classList.add('visible');
+    const shell = document.getElementById('shell');
+    shell.classList.add('visible');
     initApp();
   }, 400);
 }
-
 function switchUser() {
-  document.getElementById('app').classList.remove('visible');
-  document.getElementById('app').style.display = 'none';
+  document.getElementById('shell').classList.remove('visible');
+  document.getElementById('shell').style.display = 'none';
   const scr = document.getElementById('identity-screen');
-  scr.style.display = 'flex';
-  scr.style.opacity = '1';
+  scr.style.display = 'flex'; scr.style.opacity = '1';
 }
 
-// ---- APP INIT ----
+// ── TABS ──
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'calendar') renderCalendar();
+  if (name === 'photos') renderGallery();
+}
+
+// ── INIT ──
 function initApp() {
   updateClocks();
   setInterval(updateClocks, 10000);
-  renderApp();
+  renderHome();
+  highlightMyCard();
 }
 
-function renderApp() {
+function highlightMyCard() {
+  document.getElementById('card-quan').classList.toggle('is-me', currentUser === 'quan');
+  document.getElementById('card-bong').classList.toggle('is-me', currentUser === 'bong');
+  document.getElementById('streak-card-quan').classList.toggle('is-me', currentUser === 'quan');
+  document.getElementById('streak-card-bong').classList.toggle('is-me', currentUser === 'bong');
+}
+
+function updateClocks() {
+  document.getElementById('clock-vn').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
+  document.getElementById('clock-fr').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+}
+
+// ── HOME ──
+function renderHome() {
   const { today } = getTodayData();
-  const me = USERS[currentUser];
-  const partnerKey = currentUser === 'me' ? 'partner' : 'me';
-  const partner = USERS[partnerKey];
-
-  // Header identity
-  document.getElementById('flag-me').textContent = me.flag;
-  document.getElementById('name-me').textContent = me.name;
-  document.getElementById('city-me').textContent = me.city;
-  document.getElementById('flag-partner').textContent = partner.flag;
-  document.getElementById('name-partner').textContent = partner.name;
-  document.getElementById('city-partner').textContent = partner.city;
-  document.getElementById('card-me').classList.add('is-me');
-
-  // My habits
-  const myChecks = today[currentUser] || {};
-  const partnerChecks = today[partnerKey] || {};
-
-  renderHabits('habits-me', me.habits, myChecks, true);
-  renderHabits('habits-partner', partner.habits, partnerChecks, false);
-
-  // Weekly notes
-  const myWeekly = getWeeklyProgress(currentUser);
-  const partnerWeekly = getWeeklyProgress(partnerKey);
-  document.getElementById('weekly-me').textContent = myWeekly;
-  document.getElementById('weekly-partner').textContent = partnerWeekly;
-
-  // Status badges
-  const myDone = isDayDone(me.habits, myChecks);
-  const partnerDone = isDayDone(partner.habits, partnerChecks);
-  setBadge('badge-me', myDone);
-  setBadge('badge-partner', partnerDone);
-
-  // Streak
-  const streak = computeStreak();
-  renderStreak(streak, myDone && partnerDone);
-
-  // History
+  renderHabits('habits-quan', USERS.quan.habits, today.quan || {}, currentUser === 'quan');
+  renderHabits('habits-bong', USERS.bong.habits, today.bong || {}, currentUser === 'bong');
+  document.getElementById('weekly-quan').textContent = getWeeklyProgress('quan');
+  document.getElementById('weekly-bong').textContent = getWeeklyProgress('bong');
+  setBadge('badge-quan', isDayDone('quan', today.quan || {}));
+  setBadge('badge-bong', isDayDone('bong', today.bong || {}));
+  renderStreaks();
   renderHistory();
-
-  // Checkin button
+  const myDone = isDayDone(currentUser, today[currentUser] || {});
   const btn = document.getElementById('btn-checkin');
-  if (myDone) {
-    btn.disabled = true;
-    btn.textContent = 'checked in ✓';
-  } else {
-    btn.disabled = false;
-    btn.textContent = 'check in for today';
-  }
-
-  // Reward
-  if (streak >= 5) {
-    document.getElementById('reward-banner').classList.add('show');
-  }
+  btn.disabled = myDone;
+  btn.textContent = myDone ? 'checked in ✓' : 'check in for today';
+  const qs = computeStreak('quan'), bs = computeStreak('bong');
+  if (qs >= 5 || bs >= 5) document.getElementById('reward-banner').classList.add('show');
 }
 
-function isDayDone(habits, checks) {
-  const required = habits.filter(h => h.type === 'required');
-  return required.length > 0 && required.every(h => checks[h.id]);
+function isDayDone(userKey, checks) {
+  return USERS[userKey].habits.filter(h => h.type === 'required').every(h => checks[h.id]);
 }
 
 function renderHabits(containerId, habits, checks, interactive) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = habits.map(h => {
+  document.getElementById(containerId).innerHTML = habits.map(h => {
     const done = !!checks[h.id];
     const isWeekly = h.freq === 'weekly';
-    const tagHTML = h.type === 'required'
-      ? '<span class="htag htag-req">★ required</span>'
-      : h.type === 'shared'
-      ? '<span class="htag htag-shared">shared</span>'
-      : isWeekly
-      ? `<span class="htag htag-weekly">${h.target}${h.unit}</span>`
-      : '';
-
+    const tag = h.type === 'required' ? '<span class="htag htag-req">★</span>'
+      : h.type === 'shared' ? '<span class="htag htag-shared">shared</span>'
+      : isWeekly ? `<span class="htag htag-weekly">${h.target}${h.unit}</span>` : '';
     const onclick = interactive && !isWeekly ? `onclick="toggleHabit('${h.id}')"` : '';
-    const rowClass = interactive && !isWeekly ? 'habit-row' : 'habit-row readonly';
-
-    return `<div class="${rowClass}" ${onclick}>
-      <div class="hcheck ${done ? 'checked' : ''} ${h.type === 'required' ? 'required' : ''}"></div>
-      <div style="flex:1; min-width:0;">
-        <div style="display:flex; align-items:flex-start; gap:4px;">
-          <span class="habit-text ${done ? 'checked-text' : ''}">${h.label}</span>
-          ${tagHTML}
-        </div>
-      </div>
+    return `<div class="habit-row ${interactive && !isWeekly ? '' : 'readonly'}" ${onclick}>
+      <div class="hcheck ${done?'checked':''} ${h.type==='required'?'required':''}"></div>
+      <span class="habit-text ${done?'checked-text':''}">${h.label}</span>${tag}
     </div>`;
   }).join('');
 }
 
 function getWeeklyProgress(userKey) {
-  const user = USERS[userKey];
-  const weekly = user.habits.filter(h => h.freq === 'weekly');
+  const weekly = USERS[userKey].habits.filter(h => h.freq === 'weekly');
   if (!weekly.length) return '';
-
   const state = getState();
   const now = new Date();
-  const dayOfWeek = now.getDay();
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-
-  const notes = weekly.map(h => {
-    let count = 0;
+  const dow = now.getDay();
+  const start = new Date(now);
+  start.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
+  return weekly.map(h => {
+    let c = 0;
     for (let i = 0; i < 7; i++) {
-      const d = new Date(startOfWeek);
-      d.setDate(startOfWeek.getDate() + i);
+      const d = new Date(start); d.setDate(start.getDate() + i);
       const k = d.toISOString().split('T')[0];
-      if (state[k] && state[k][userKey] && state[k][userKey][h.id]) count++;
+      if (state[k] && state[k][userKey] && state[k][userKey][h.id]) c++;
     }
-    return `${h.label.split(' ')[0].toLowerCase()}: ${count}/${h.target}`;
-  });
-  return notes.join(' · ');
+    return `${h.label.split(' ')[0].toLowerCase()}: ${c}/${h.target}`;
+  }).join(' · ');
 }
 
 function setBadge(id, done) {
@@ -614,120 +529,213 @@ function setBadge(id, done) {
   el.className = 'profile-badge ' + (done ? 'badge-done' : 'badge-pending');
 }
 
-function computeStreak() {
+function computeStreak(userKey) {
   const state = getState();
   let streak = 0;
   const now = new Date();
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() - i);
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
     const k = d.toISOString().split('T')[0];
-    const day = state[k];
-    if (!day) break;
-    const meDone = isDayDone(USERS.me.habits, day.me || {});
-    const partnerDone = isDayDone(USERS.partner.habits, day.partner || {});
-    if (meDone && partnerDone) streak++;
+    if (state[k] && isDayDone(userKey, state[k][userKey] || {})) streak++;
     else if (i > 0) break;
   }
   return streak;
 }
 
-function renderStreak(count, todayBoth) {
-  document.getElementById('streak-num').textContent = count;
-  const left = 5 - (count % 5 || (count > 0 && count % 5 === 0 ? 5 : 0));
-  if (count === 0) {
-    document.getElementById('streak-caption').textContent = 'both sleep on time to start streak';
-  } else if (count >= 5 && count % 5 === 0) {
-    document.getElementById('streak-caption').textContent = 'reward unlocked — treat yourselves!';
-  } else {
-    const r = count % 5;
-    document.getElementById('streak-caption').textContent = `${5 - r} more day${5-r!==1?'s':''} to next reward`;
-  }
-
-  const dots = document.getElementById('streak-dots');
-  const segCount = Math.min(count % 5 || (count > 0 && count % 5 === 0 ? 5 : 0), 5);
-  const days = ['M','T','W','T','F'];
-  dots.innerHTML = Array.from({length: 5}, (_, i) => {
-    let cls = i < segCount ? 'filled' : (i === segCount && !todayBoth ? 'today' : '');
-    return `<div class="sdot ${cls}"><span class="sdot-day">${days[i]}</span></div>`;
-  }).join('');
+function renderStreaks() {
+  ['quan','bong'].forEach(u => {
+    const s = computeStreak(u);
+    document.getElementById('streak-num-' + u).textContent = s;
+    const r = s % 5 || (s > 0 && s % 5 === 0 ? 5 : 0);
+    document.getElementById('streak-cap-' + u).textContent =
+      s === 0 ? 'start sleeping early!' :
+      s >= 5 && s % 5 === 0 ? 'reward time!' :
+      `${5 - r} more to reward`;
+    const dots = document.getElementById('streak-dots-' + u);
+    dots.innerHTML = Array.from({length:5}, (_,i) =>
+      `<div class="sdot ${i<r?'filled':i===r?'today':''}"></div>`
+    ).join('');
+  });
 }
 
 function renderHistory() {
-  const state = getState();
-  const now = new Date();
-  const row = document.getElementById('history-row');
-  const dayLabels = ['Su','Mo','Tu','We','Th','Fr','Sa'];
-
-  row.innerHTML = Array.from({length: 7}, (_, i) => {
-    const d = new Date(now);
-    d.setDate(now.getDate() - (6 - i));
+  const state = getState(); const now = new Date();
+  const labels = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  document.getElementById('history-row').innerHTML = Array.from({length:7}, (_,i) => {
+    const d = new Date(now); d.setDate(now.getDate() - (6-i));
     const k = d.toISOString().split('T')[0];
     const isToday = k === todayKey();
     const day = state[k];
-    const meDone = day ? isDayDone(USERS.me.habits, day.me || {}) : false;
-    const partDone = day ? isDayDone(USERS.partner.habits, day.partner || {}) : false;
-
-    let cls = isToday ? 'h-today' : (!day ? 'h-none' : (meDone && partDone ? 'h-both' : (meDone || partDone ? 'h-one' : 'h-none')));
-    let label = isToday ? '·' : (!day ? '' : (meDone && partDone ? '2' : (meDone || partDone ? '1' : '0')));
-
-    return `<div class="hday">
-      <div class="hday-label">${dayLabels[d.getDay()]}</div>
-      <div class="hday-block ${cls}">${label}</div>
-    </div>`;
+    const qd = day ? isDayDone('quan', day.quan||{}) : false;
+    const bd = day ? isDayDone('bong', day.bong||{}) : false;
+    const cls = isToday ? 'h-today' : (!day ? 'h-none' : (qd&&bd?'h-both':qd||bd?'h-one':'h-none'));
+    const lbl = isToday ? '·' : (!day ? '' : (qd&&bd?'2':qd||bd?'1':'0'));
+    return `<div class="hday"><div class="hday-label">${labels[d.getDay()]}</div><div class="hday-block ${cls}">${lbl}</div></div>`;
   }).join('');
 }
 
-// ---- INTERACTIONS ----
+// ── INTERACTIONS ──
 function toggleHabit(habitId) {
   const { state, today, key } = getTodayData();
   if (!today[currentUser]) today[currentUser] = {};
   today[currentUser][habitId] = !today[currentUser][habitId];
-  state[key] = today;
-  saveState(state);
-  renderApp();
+  state[key] = today; saveState(state); renderHome();
 }
 
 function doCheckIn() {
   const { state, today, key } = getTodayData();
   if (!today[currentUser]) today[currentUser] = {};
-  const me = USERS[currentUser];
-  me.habits.filter(h => h.type === 'required' || h.type === 'shared').forEach(h => {
+  USERS[currentUser].habits.filter(h => h.type !== 'weekly').forEach(h => {
     today[currentUser][h.id] = true;
   });
-  state[key] = today;
-  saveState(state);
-  showToast('checked in for today ✓');
-  renderApp();
+  state[key] = today; saveState(state);
+  showToast('checked in ✓'); renderHome();
 }
 
 function sendNudge() {
-  const partnerKey = currentUser === 'me' ? 'partner' : 'me';
-  const partnerName = USERS[partnerKey].name;
-  showToast(`nudge sent to ${partnerName} 👋`);
+  const other = currentUser === 'quan' ? 'Bống' : 'Quân';
+  showToast(`nudge sent to ${other} 👋`);
+}
+
+// ── CALENDAR ──
+function setCalView(v) {
+  calView = v;
+  document.getElementById('cvt-month').classList.toggle('active', v==='month');
+  document.getElementById('cvt-year').classList.toggle('active', v==='year');
+  document.getElementById('cal-month-view').style.display = v==='month' ? 'block' : 'none';
+  document.getElementById('cal-year-view').style.display = v==='year' ? 'block' : 'none';
+  renderCalendar();
+}
+
+function calNav(dir) { calMonth += dir; if (calMonth > 11) { calMonth=0; calYear++; } if (calMonth < 0) { calMonth=11; calYear--; } renderCalendar(); }
+function yearNav(dir) { yearViewYear += dir; renderCalendar(); }
+
+function renderCalendar() {
+  if (calView === 'month') renderMonthCal();
+  else renderYearCal();
+}
+
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderMonthCal() {
+  document.getElementById('cal-title').textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+  const state = getState();
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const offset = firstDay === 0 ? 6 : firstDay - 1;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const todayStr = todayKey();
+  let html = '';
+  for (let i = 0; i < offset; i++) html += `<div class="cal-day empty"><span class="dn"></span></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const pad = String(d).padStart(2,'0'), mp = String(calMonth+1).padStart(2,'0');
+    const k = `${calYear}-${mp}-${pad}`;
+    const day = state[k];
+    const qd = day ? isDayDone('quan', day.quan||{}) : false;
+    const bd = day ? isDayDone('bong', day.bong||{}) : false;
+    const isToday = k === todayStr;
+    let pips = '';
+    if (qd && bd) pips = '<div class="pip-row"><div class="pip pip-both"></div></div>';
+    else if (qd) pips = '<div class="pip-row"><div class="pip pip-quan"></div></div>';
+    else if (bd) pips = '<div class="pip-row"><div class="pip pip-bong"></div></div>';
+    html += `<div class="cal-day ${isToday?'today':''}"><span class="dn">${d}</span>${pips}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = html;
+}
+
+function renderYearCal() {
+  document.getElementById('year-title').textContent = yearViewYear;
+  const state = getState();
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const daysInMonth = new Date(yearViewYear, m+1, 0).getDate();
+    const firstDay = new Date(yearViewYear, m, 1).getDay();
+    const offset = firstDay === 0 ? 6 : firstDay - 1;
+    let grid = '';
+    for (let i = 0; i < offset; i++) grid += `<div class="mmday s-empty"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const pad = String(d).padStart(2,'0'), mp = String(m+1).padStart(2,'0');
+      const k = `${yearViewYear}-${mp}-${pad}`;
+      const day = state[k];
+      const qd = day ? isDayDone('quan', day.quan||{}) : false;
+      const bd = day ? isDayDone('bong', day.bong||{}) : false;
+      const cls = qd&&bd ? 's-both' : qd ? 's-quan' : bd ? 's-bong' : 's-none';
+      grid += `<div class="mmday ${cls}"></div>`;
+    }
+    html += `<div class="month-mini"><div class="month-mini-title">${MONTH_NAMES[m].slice(0,3)}</div><div class="month-mini-grid">${grid}</div></div>`;
+  }
+  document.getElementById('year-grid').innerHTML = html;
+}
+
+// ── PHOTOS ──
+function handlePhotoSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    pendingPhotoData = ev.target.result;
+    const prev = document.getElementById('photo-preview');
+    prev.src = pendingPhotoData;
+    prev.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function savePhoto() {
+  if (!pendingPhotoData) { showToast('pick a photo first'); return; }
+  const caption = document.getElementById('photo-caption').value.trim();
+  const photos = getPhotos();
+  photos.unshift({
+    data: pendingPhotoData,
+    caption: caption,
+    who: currentUser,
+    whoName: USERS[currentUser].name,
+    ts: new Date().toISOString()
+  });
+  savePhotos(photos);
+  pendingPhotoData = null;
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-preview').src = '';
+  document.getElementById('photo-caption').value = '';
+  document.getElementById('photo-file-input').value = '';
+  showToast('photo saved ✓');
+  renderGallery();
+}
+
+function renderGallery() {
+  const photos = getPhotos();
+  const el = document.getElementById('photo-gallery');
+  if (!photos.length) {
+    el.innerHTML = '<div class="photo-empty" style="grid-column:span 2">no photos yet — add your first one ✦</div>';
+    return;
+  }
+  el.innerHTML = photos.map(p => {
+    const d = new Date(p.ts);
+    const dateStr = d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    const timeStr = d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    return `<div class="photo-card">
+      <img src="${p.data}" alt="${p.caption||''}">
+      <div class="photo-meta">
+        <div class="photo-who">${p.whoName}</div>
+        ${p.caption ? `<div class="photo-caption">${p.caption}</div>` : ''}
+        <div class="photo-time">${dateStr} · ${timeStr}</div>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-function updateClocks() {
-  const vnTime = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
-  const frTime = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
-  document.getElementById('clock-vn').textContent = vnTime;
-  document.getElementById('clock-fr').textContent = frTime;
-}
-
-// ---- INIT ----
+// ── BOOT ──
 window.onload = () => {
   const saved = localStorage.getItem('ubb_user');
   if (saved) {
     currentUser = saved;
     document.getElementById('identity-screen').style.display = 'none';
-    document.getElementById('app').classList.add('visible');
+    document.getElementById('shell').classList.add('visible');
     initApp();
   }
 };
